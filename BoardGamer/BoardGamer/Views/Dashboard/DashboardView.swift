@@ -34,6 +34,34 @@ struct DashboardView: View {
                 if !gameNights.isEmpty {
                     statsCard
                 }
+
+                if gameNights.contains(where: { $0.status == .completed && !$0.ratings.isEmpty }) {
+                    NavigationLink {
+                        ReviewStatsView()
+                    } label: {
+                        HStack {
+                            Image(systemName: "chart.bar.fill")
+                                .font(.title2)
+                                .foregroundStyle(.purple)
+                            VStack(alignment: .leading) {
+                                Text("Bewertungsstatistiken")
+                                    .font(.subheadline)
+                                    .bold()
+                                Text("Durchschnitte & Ranking anzeigen")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding()
+                        .background(.regularMaterial)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
+                }
             }
             .padding()
         }
