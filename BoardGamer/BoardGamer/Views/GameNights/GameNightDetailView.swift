@@ -7,6 +7,7 @@ struct GameNightDetailView: View {
     @AppStorage("currentPlayerID") private var currentPlayerID: String = ""
     @Bindable var gameNight: GameNight
     @State private var showingAddProposal = false
+    @State private var showingRating = false
 
     var currentPlayer: Player? {
         players.first { $0.id.uuidString == currentPlayerID }
@@ -75,25 +76,36 @@ struct GameNightDetailView: View {
                 }
             }
 
-            if gameNight.status == .completed && !gameNight.ratings.isEmpty {
+            if gameNight.status == .completed {
                 Section("Bewertungen") {
-                    ForEach(gameNight.ratings) { rating in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(rating.player?.name ?? "Unbekannt")
-                                .font(.caption)
-                                .bold()
-                            HStack(spacing: 16) {
-                                Label("\(rating.hostRating)/5", systemImage: "person.fill")
-                                Label("\(rating.foodRating)/5", systemImage: "fork.knife")
-                                Label("\(rating.overallRating)/5", systemImage: "star.fill")
-                            }
-                            .font(.caption)
-                            if let comment = rating.comment, !comment.isEmpty {
-                                Text(comment)
+                    if gameNight.ratings.isEmpty {
+                        Text("Noch keine Bewertungen")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(gameNight.ratings) { rating in
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(rating.player?.name ?? "Unbekannt")
                                     .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    .bold()
+                                HStack(spacing: 16) {
+                                    Label("\(rating.hostRating)/5", systemImage: "person.fill")
+                                    Label("\(rating.foodRating)/5", systemImage: "fork.knife")
+                                    Label("\(rating.overallRating)/5", systemImage: "star.fill")
+                                }
+                                .font(.caption)
+                                if let comment = rating.comment, !comment.isEmpty {
+                                    Text(comment)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                         }
+                    }
+
+                    Button {
+                        showingRating = true
+                    } label: {
+                        Label("Abend bewerten", systemImage: "star.circle.fill")
                     }
                 }
             }
@@ -102,6 +114,9 @@ struct GameNightDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingAddProposal) {
             AddGameProposalView(gameNight: gameNight)
+        }
+        .sheet(isPresented: $showingRating) {
+            RatingView(gameNight: gameNight)
         }
     }
 
