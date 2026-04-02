@@ -11,6 +11,7 @@ struct GameNightDetailView: View {
     @State private var showingMessages = false
     @State private var showingFoodPreference = false
     @State private var showingCuisineResult = false
+    @State private var showingDeliveryMenu = false
 
     var currentPlayer: Player? {
         players.first { $0.id.uuidString == currentPlayerID }
@@ -112,6 +113,16 @@ struct GameNightDetailView: View {
                             Label("Ergebnis anzeigen", systemImage: "chart.bar.fill")
                         }
                     }
+
+                    Button {
+                        showingDeliveryMenu = true
+                    } label: {
+                        if let name = gameNight.deliveryServiceName, !name.isEmpty {
+                            Label("Lieferdienst: \(name)", systemImage: "bag.fill")
+                        } else {
+                            Label("Lieferdienst einrichten", systemImage: "bag.fill")
+                        }
+                    }
                 }
             }
 
@@ -165,6 +176,9 @@ struct GameNightDetailView: View {
         }
         .sheet(isPresented: $showingCuisineResult) {
             CuisineResultView(gameNight: gameNight)
+        }
+        .sheet(isPresented: $showingDeliveryMenu) {
+            DeliveryMenuView(gameNight: gameNight)
         }
     }
 
