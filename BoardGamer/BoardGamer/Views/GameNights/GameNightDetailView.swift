@@ -10,6 +10,7 @@ struct GameNightDetailView: View {
     @State private var showingRating = false
     @State private var showingMessages = false
     @State private var showingFoodPreference = false
+    @State private var showingCuisineResult = false
 
     var currentPlayer: Player? {
         players.first { $0.id.uuidString == currentPlayerID }
@@ -103,6 +104,14 @@ struct GameNightDetailView: View {
                     } label: {
                         Label("Essensrichtung wählen", systemImage: "menucard.fill")
                     }
+
+                    if !gameNight.foodPreferences.isEmpty {
+                        Button {
+                            showingCuisineResult = true
+                        } label: {
+                            Label("Ergebnis anzeigen", systemImage: "chart.bar.fill")
+                        }
+                    }
                 }
             }
 
@@ -153,6 +162,9 @@ struct GameNightDetailView: View {
         }
         .sheet(isPresented: $showingFoodPreference) {
             FoodPreferenceView(gameNight: gameNight)
+        }
+        .sheet(isPresented: $showingCuisineResult) {
+            CuisineResultView(gameNight: gameNight)
         }
     }
 
