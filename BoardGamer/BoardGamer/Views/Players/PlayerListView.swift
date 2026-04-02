@@ -9,7 +9,14 @@ struct PlayerListView: View {
     var body: some View {
         List {
             ForEach(players) { player in
-                HStack {
+                HStack(spacing: 12) {
+                    Text(String(player.name.prefix(1)))
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(width: 36, height: 36)
+                        .background(playerColor(for: player.hostingOrder))
+                        .clipShape(Circle())
+
                     VStack(alignment: .leading) {
                         Text(player.name)
                             .font(.headline)
@@ -20,7 +27,10 @@ struct PlayerListView: View {
                     Spacer()
                     Text("#\(player.hostingOrder + 1)")
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(.blue.opacity(0.1))
+                        .clipShape(Capsule())
                 }
             }
             .onDelete(perform: deletePlayers)
@@ -65,5 +75,10 @@ struct PlayerListView: View {
         for (index, player) in reordered.enumerated() {
             player.hostingOrder = index
         }
+    }
+
+    private func playerColor(for index: Int) -> Color {
+        let colors: [Color] = [.blue, .green, .orange, .purple, .pink, .red, .teal, .indigo]
+        return colors[index % colors.count]
     }
 }
