@@ -3,8 +3,14 @@ import SwiftData
 
 struct GameNightDetailView: View {
     @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Player.hostingOrder) private var players: [Player]
+    @AppStorage("currentPlayerID") private var currentPlayerID: String = ""
     @Bindable var gameNight: GameNight
     @State private var showingAddProposal = false
+
+    var currentPlayer: Player? {
+        players.first { $0.id.uuidString == currentPlayerID }
+    }
 
     var body: some View {
         List {
@@ -29,22 +35,13 @@ struct GameNightDetailView: View {
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(gameNight.proposals.sorted { $0.votes.count > $1.votes.count }) { proposal in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(proposal.name)
-                                    .font(.headline)
-                                if let by = proposal.proposedBy {
-                                    Text("von \(by.name)")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                            Spacer()
-                            Label("\(proposal.votes.count)", systemImage: "hand.thumbsup.fill")
-                                .font(.subheadline)
-                                .foregroundStyle(.blue)
-                        }
+                        ProposalRow(
+                            proposal: proposal,
+                            currentPlayer: currentPlayer,
+                            onVote: { toggleVote(for: proposal) }
+                        )
                     }
+                    .onDelete(perform: deleteProposals)
                 }
 
                 if gameNight.status != .completed {
@@ -105,6 +102,67 @@ struct GameNightDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showingAddProposal) {
             AddGameProposalView(gameNight: gameNight)
+        }
+    }
+
+    private func toggleVote(for proposal: GameProposal) {
+        guard let player = currentPlayer else { return }
+
+        if let existingVote = proposal.votes.first(where: { $0.player?.id == player.id }) {
+            modelContext.delete(existingVote)
+        } else {
+            let vote = Vote(player: player, gameProposal: proposal)
+            modelContext.insert(vote)
+        }
+    }
+
+    private func deleteProposals(_ offsets: IndexSet) {
+        let sorted = gameNight.proposals.sorted { $0.votes.count > $1.votes.count }
+        for index in offsets {
+            modelContext.delete(sorted[index])
+        }
+    }
+}
+
+struct ProposalRow: View {
+    let proposal: GameProposal
+    let currentPlayer: Player?
+    let onVote: () -> Void
+
+    var hasVoted: Bool {
+        guard let player = currentPlayer else { return false }
+        return proposal.votes.contains { $0.player?.id == player.id }
+    }
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(proposal.name)
+                    .font(.headline)
+                HStack(spacing: 8) {
+                    if let by = proposal.proposedBy {
+                        Text("von \(by.name)")
+                    }
+                    if let min = proposal.minPlayers, let max = proposal.maxPlayers {
+                        Text("\(min)-\(max) Spieler")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button(action: onVote) {
+                HStack(spacing: 4) {
+                    Image(systemName: hasVoted ? "hand.thumbsup.fill" : "hand.thumbsup")
+                    Text("\(proposal.votes.count)")
+                }
+                .foregroundStyle(hasVoted ? .white : .blue)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(hasVoted ? .blue : .blue.opacity(0.15))
+                .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
         }
     }
 }
