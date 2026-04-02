@@ -1,11 +1,5 @@
-//
-//  BoardGamerApp.swift
-//  BoardGamer
-//
-//  Created by Andreas Horvath on 02.04.26.
-//
-
 import SwiftUI
+import SwiftData
 
 @main
 struct BoardGamerApp: App {
@@ -13,5 +7,14 @@ struct BoardGamerApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: [
+            Player.self,
+            GameNight.self,
+            GameProposal.self,
+            Vote.self,
+            Rating.self,
+            Message.self,
+            FoodPreference.self
+        ])
     }
 }
