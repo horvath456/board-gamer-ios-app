@@ -39,10 +39,14 @@ struct GameNightDetailView: View {
                     Text("Noch keine Vorschläge")
                         .foregroundStyle(.secondary)
                 } else {
-                    ForEach(gameNight.proposals.sorted { $0.votes.count > $1.votes.count }) { proposal in
+                    let sorted = gameNight.proposals.sorted { $0.votes.count > $1.votes.count }
+                    let maxVotes = sorted.first?.votes.count ?? 0
+                    ForEach(sorted) { proposal in
                         ProposalRow(
                             proposal: proposal,
                             currentPlayer: currentPlayer,
+                            totalPlayers: players.count,
+                            isLeading: proposal.votes.count == maxVotes && maxVotes > 0,
                             onVote: { toggleVote(for: proposal) }
                         )
                     }
@@ -212,6 +216,8 @@ struct GameNightDetailView: View {
 struct ProposalRow: View {
     let proposal: GameProposal
     let currentPlayer: Player?
+    let totalPlayers: Int
+    let isLeading: Bool
     let onVote: () -> Void
 
     var hasVoted: Bool {
@@ -219,35 +225,62 @@ struct ProposalRow: View {
         return proposal.votes.contains { $0.player?.id == player.id }
     }
 
+    var voteRatio: Double {
+        guard totalPlayers > 0 else { return 0 }
+        return Double(proposal.votes.count) / Double(totalPlayers)
+    }
+
+    var voterNames: String {
+        proposal.votes.compactMap { $0.player?.name }.joined(separator: ", ")
+    }
+
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(proposal.name)
-                    .font(.headline)
-                HStack(spacing: 8) {
-                    if let by = proposal.proposedBy {
-                        Text("von \(by.name)")
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        if isLeading && proposal.votes.count > 0 {
+                            Image(systemName: "trophy.fill")
+                                .foregroundStyle(.yellow)
+                                .font(.caption)
+                        }
+                        Text(proposal.name)
+                            .font(.headline)
                     }
-                    if let min = proposal.minPlayers, let max = proposal.maxPlayers {
-                        Text("\(min)-\(max) Spieler")
+                    HStack(spacing: 8) {
+                        if let by = proposal.proposedBy {
+                            Text("von \(by.name)")
+                        }
+                        if let min = proposal.minPlayers, let max = proposal.maxPlayers {
+                            Text("\(min)-\(max) Spieler")
+                        }
                     }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
                 }
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            }
-            Spacer()
-            Button(action: onVote) {
-                HStack(spacing: 4) {
-                    Image(systemName: hasVoted ? "hand.thumbsup.fill" : "hand.thumbsup")
-                    Text("\(proposal.votes.count)")
+                Spacer()
+                Button(action: onVote) {
+                    HStack(spacing: 4) {
+                        Image(systemName: hasVoted ? "hand.thumbsup.fill" : "hand.thumbsup")
+                        Text("\(proposal.votes.count)")
+                    }
+                    .foregroundStyle(hasVoted ? .white : .blue)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(hasVoted ? .blue : .blue.opacity(0.15))
+                    .clipShape(Capsule())
                 }
-                .foregroundStyle(hasVoted ? .white : .blue)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(hasVoted ? .blue : .blue.opacity(0.15))
-                .clipShape(Capsule())
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+
+            ProgressView(value: voteRatio)
+                .tint(isLeading ? .blue : .gray)
+
+            if !voterNames.isEmpty {
+                Text(voterNames)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
         }
     }
 }
