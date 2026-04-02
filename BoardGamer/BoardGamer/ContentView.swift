@@ -25,8 +25,7 @@ struct ContentView: View {
 
             Tab("Einstellungen", systemImage: "gearshape.fill") {
                 NavigationStack {
-                    Text("Einstellungen")
-                        .navigationTitle("Einstellungen")
+                    SettingsView()
                 }
             }
         }
