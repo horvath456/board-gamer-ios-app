@@ -5,6 +5,7 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Player.hostingOrder) private var players: [Player]
     @AppStorage("currentPlayerID") private var currentPlayerID: String = ""
+    @State private var showingLoadedAlert = false
 
     var currentPlayer: Player? {
         players.first { $0.id.uuidString == currentPlayerID }
@@ -42,7 +43,9 @@ struct SettingsView: View {
 
             Section("Demo") {
                 Button("Beispieldaten laden") {
+                    deleteAllData()
                     SampleData.populate(context: modelContext)
+                    showingLoadedAlert = true
                 }
 
                 Button("Alle Daten löschen", role: .destructive) {
@@ -56,6 +59,11 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Einstellungen")
+        .alert("Beispieldaten geladen", isPresented: $showingLoadedAlert) {
+            Button("OK") {}
+        } message: {
+            Text("4 Spieler, 2 Spieleabende und Bewertungen wurden erstellt. Wähle jetzt oben deinen Spieler aus.")
+        }
     }
 
     private func deleteAllData() {
@@ -67,6 +75,7 @@ struct SettingsView: View {
         try? modelContext.delete(model: GameProposal.self)
         try? modelContext.delete(model: GameNight.self)
         try? modelContext.delete(model: Player.self)
+        try? modelContext.save()
         currentPlayerID = ""
     }
 }
