@@ -17,7 +17,8 @@ struct BoardGamerApp: App {
             Vote.self,
             Rating.self,
             Message.self,
-            FoodPreference.self
+            FoodPreference.self,
+            GameRating.self
         ])
     }
 }

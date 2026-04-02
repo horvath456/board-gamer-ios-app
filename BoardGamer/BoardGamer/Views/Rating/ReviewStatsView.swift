@@ -4,6 +4,7 @@ import SwiftData
 struct ReviewStatsView: View {
     @Query(sort: \GameNight.date) private var gameNights: [GameNight]
     @Query(sort: \Player.hostingOrder) private var players: [Player]
+    @Query private var allGameRatings: [GameRating]
 
     var completedNights: [GameNight] {
         gameNights.filter { $0.status == .completed }
@@ -23,6 +24,7 @@ struct ReviewStatsView: View {
                 )
             } else {
                 overallSection
+                gameRankingSection
                 hostRankingSection
                 recentReviewsSection
             }
@@ -42,6 +44,43 @@ struct ReviewStatsView: View {
 
             LabeledContent("Bewertungen gesamt", value: "\(allRatings.count)")
             LabeledContent("Abgeschlossene Abende", value: "\(completedNights.count)")
+        }
+    }
+
+    var gameRankingSection: some View {
+        Section("Spiele-Ranking") {
+            let rankings = gameRankings()
+            if rankings.isEmpty {
+                Text("Noch keine Spielbewertungen")
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(Array(rankings.enumerated()), id: \.element.name) { index, entry in
+                    HStack(spacing: 12) {
+                        Text("\(index + 1).")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                            .frame(width: 28)
+
+                        VStack(alignment: .leading) {
+                            Text(entry.name)
+                                .font(.headline)
+                            Text("\(entry.ratingCount)x bewertet")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer()
+
+                        HStack(spacing: 2) {
+                            Image(systemName: "star.fill")
+                                .foregroundStyle(.yellow)
+                                .font(.caption)
+                            Text(String(format: "%.1f", entry.avgRating))
+                                .font(.headline)
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -112,6 +151,15 @@ struct ReviewStatsView: View {
                 }
             }
         }
+    }
+
+    private func gameRankings() -> [(name: String, avgRating: Double, ratingCount: Int)] {
+        var grouped: [String: [Int]] = [:]
+        for gr in allGameRatings {
+            grouped[gr.gameName, default: []].append(gr.rating)
+        }
+        return grouped.map { (name: $0.key, avgRating: average($0.value), ratingCount: $0.value.count) }
+            .sorted { $0.avgRating > $1.avgRating }
     }
 
     private func average(_ values: [Int]) -> Double {

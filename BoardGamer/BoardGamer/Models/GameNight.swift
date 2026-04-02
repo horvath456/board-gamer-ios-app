@@ -31,6 +31,9 @@ class GameNight {
     @Relationship(deleteRule: .cascade, inverse: \FoodPreference.gameNight)
     var foodPreferences: [FoodPreference] = []
 
+    @Relationship(deleteRule: .cascade, inverse: \GameRating.gameNight)
+    var gameRatings: [GameRating] = []
+
     init(date: Date, host: Player?, status: GameNightStatus = .planning) {
         self.id = UUID()
         self.date = date

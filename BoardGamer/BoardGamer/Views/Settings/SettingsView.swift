@@ -59,6 +59,7 @@ struct SettingsView: View {
     }
 
     private func deleteAllData() {
+        try? modelContext.delete(model: GameRating.self)
         try? modelContext.delete(model: Vote.self)
         try? modelContext.delete(model: Rating.self)
         try? modelContext.delete(model: Message.self)

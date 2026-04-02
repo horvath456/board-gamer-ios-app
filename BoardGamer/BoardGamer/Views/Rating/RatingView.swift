@@ -13,6 +13,7 @@ struct RatingView: View {
     @State private var foodRating = 3
     @State private var overallRating = 3
     @State private var comment = ""
+    @State private var gameRatings: [String: Int] = [:]
 
     var currentPlayer: Player? {
         players.first { $0.id.uuidString == currentPlayerID }
@@ -21,6 +22,10 @@ struct RatingView: View {
     var alreadyRated: Bool {
         guard let player = currentPlayer else { return false }
         return gameNight.ratings.contains { $0.player?.id == player.id }
+    }
+
+    var playedGames: [String] {
+        gameNight.proposals.map(\.name).sorted()
     }
 
     var body: some View {
@@ -38,10 +43,24 @@ struct RatingView: View {
                         .foregroundStyle(.orange)
                     }
                 } else {
-                    Section("Bewertung") {
+                    Section("Abend bewerten") {
                         StarRatingView(label: "Gastgeber:in", rating: $hostRating)
                         StarRatingView(label: "Essen", rating: $foodRating)
                         StarRatingView(label: "Gesamteindruck", rating: $overallRating)
+                    }
+
+                    if !playedGames.isEmpty {
+                        Section("Spiele bewerten") {
+                            ForEach(playedGames, id: \.self) { game in
+                                StarRatingView(
+                                    label: game,
+                                    rating: Binding(
+                                        get: { gameRatings[game] ?? 3 },
+                                        set: { gameRatings[game] = $0 }
+                                    )
+                                )
+                            }
+                        }
                     }
 
                     Section("Kommentar (optional)") {
@@ -63,6 +82,11 @@ struct RatingView: View {
                     .disabled(currentPlayer == nil || alreadyRated)
                 }
             }
+            .onAppear {
+                for game in playedGames {
+                    gameRatings[game] = 3
+                }
+            }
         }
     }
 
@@ -76,6 +100,17 @@ struct RatingView: View {
             comment: comment.isEmpty ? nil : comment
         )
         modelContext.insert(rating)
+
+        for (gameName, stars) in gameRatings {
+            let gameRating = GameRating(
+                player: currentPlayer,
+                gameNight: gameNight,
+                gameName: gameName,
+                rating: stars
+            )
+            modelContext.insert(gameRating)
+        }
+
         dismiss()
     }
 }
