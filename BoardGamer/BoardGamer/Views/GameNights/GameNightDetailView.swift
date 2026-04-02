@@ -4,6 +4,7 @@ import SwiftData
 struct GameNightDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Bindable var gameNight: GameNight
+    @State private var showingAddProposal = false
 
     var body: some View {
         List {
@@ -22,7 +23,7 @@ struct GameNightDetailView: View {
                 }
             }
 
-            Section("Spielvorschläge (\(gameNight.proposals.count))") {
+            Section {
                 if gameNight.proposals.isEmpty {
                     Text("Noch keine Vorschläge")
                         .foregroundStyle(.secondary)
@@ -45,6 +46,16 @@ struct GameNightDetailView: View {
                         }
                     }
                 }
+
+                if gameNight.status != .completed {
+                    Button {
+                        showingAddProposal = true
+                    } label: {
+                        Label("Spiel vorschlagen", systemImage: "plus.circle.fill")
+                    }
+                }
+            } header: {
+                Text("Spielvorschläge (\(gameNight.proposals.count))")
             }
 
             if !gameNight.messages.isEmpty {
@@ -92,5 +103,8 @@ struct GameNightDetailView: View {
         }
         .navigationTitle("Spieleabend")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showingAddProposal) {
+            AddGameProposalView(gameNight: gameNight)
+        }
     }
 }
