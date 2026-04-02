@@ -19,8 +19,7 @@ struct ContentView: View {
 
             Tab("Spieler", systemImage: "person.3.fill") {
                 NavigationStack {
-                    Text("Spieler")
-                        .navigationTitle("Spieler")
+                    PlayerListView()
                 }
             }
 
