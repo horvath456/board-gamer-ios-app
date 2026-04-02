@@ -5,8 +5,7 @@ struct ContentView: View {
         TabView {
             Tab("Dashboard", systemImage: "house.fill") {
                 NavigationStack {
-                    Text("Dashboard")
-                        .navigationTitle("Dashboard")
+                    DashboardView()
                 }
             }
 
