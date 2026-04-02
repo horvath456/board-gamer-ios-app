@@ -34,11 +34,32 @@ struct SettingsView: View {
                 }
             }
 
+            Section("Demo") {
+                Button("Beispieldaten laden") {
+                    SampleData.populate(context: modelContext)
+                }
+
+                Button("Alle Daten löschen", role: .destructive) {
+                    deleteAllData()
+                }
+            }
+
             Section("Info") {
                 LabeledContent("Version", value: "1.0")
                 LabeledContent("App", value: "Board Gamer")
             }
         }
         .navigationTitle("Einstellungen")
+    }
+
+    private func deleteAllData() {
+        try? modelContext.delete(model: Vote.self)
+        try? modelContext.delete(model: Rating.self)
+        try? modelContext.delete(model: Message.self)
+        try? modelContext.delete(model: FoodPreference.self)
+        try? modelContext.delete(model: GameProposal.self)
+        try? modelContext.delete(model: GameNight.self)
+        try? modelContext.delete(model: Player.self)
+        currentPlayerID = ""
     }
 }
