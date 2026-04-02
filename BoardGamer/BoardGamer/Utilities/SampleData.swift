@@ -4,10 +4,10 @@ import Foundation
 struct SampleData {
     static func populate(context: ModelContext) {
         // Players
-        let anna = Player(name: "Anna", address: "Musterstraße 1, Wien", hostingOrder: 0)
-        let ben = Player(name: "Ben", address: "Hauptgasse 12, Wien", hostingOrder: 1)
-        let clara = Player(name: "Clara", address: "Ringweg 5, Wien", hostingOrder: 2)
-        let david = Player(name: "David", address: "Parkstraße 8, Wien", hostingOrder: 3)
+        let anna = Player(name: "Anna", address: "Neubaugasse 7, 1070 Wien", hostingOrder: 0)
+        let ben = Player(name: "Ben", address: "Zollergasse 12, 1070 Wien", hostingOrder: 1)
+        let clara = Player(name: "Clara", address: "Schottenfeldgasse 5, 1070 Wien", hostingOrder: 2)
+        let david = Player(name: "David", address: "Lindengasse 8, 1070 Wien", hostingOrder: 3)
 
         [anna, ben, clara, david].forEach { context.insert($0) }
 
