@@ -21,8 +21,13 @@ struct DashboardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                if currentPlayer == nil {
+                    setupHint
+                }
+
                 if let night = nextGameNight {
                     NextGameNightCard(gameNight: night)
+                        .shadow(color: .blue.opacity(0.1), radius: 8, y: 4)
                 } else {
                     noUpcomingCard
                 }
@@ -75,11 +80,24 @@ struct DashboardView: View {
         return "Dashboard"
     }
 
+    var setupHint: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "info.circle.fill")
+                .foregroundStyle(.blue)
+                .font(.title3)
+            Text("Wähle unter **Einstellungen** deinen Spieler aus, um alle Features nutzen zu können.")
+                .font(.caption)
+        }
+        .padding()
+        .background(.blue.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
     var noUpcomingCard: some View {
         VStack(spacing: 12) {
             Image(systemName: "calendar.badge.plus")
                 .font(.system(size: 40))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.blue.opacity(0.6))
             Text("Kein Spieleabend geplant")
                 .font(.headline)
             Text("Erstelle einen neuen Termin im Tab \"Spieleabende\".")
@@ -114,21 +132,9 @@ struct DashboardView: View {
 
     var statsCard: some View {
         HStack(spacing: 24) {
-            StatItem(
-                title: "Abende",
-                value: "\(gameNights.count)",
-                icon: "calendar"
-            )
-            StatItem(
-                title: "Spieler",
-                value: "\(players.count)",
-                icon: "person.3"
-            )
-            StatItem(
-                title: "Abgeschlossen",
-                value: "\(gameNights.filter { $0.status == .completed }.count)",
-                icon: "checkmark.circle"
-            )
+            StatItem(title: "Abende", value: "\(gameNights.count)", icon: "calendar", color: .blue)
+            StatItem(title: "Spieler", value: "\(players.count)", icon: "person.3", color: .green)
+            StatItem(title: "Fertig", value: "\(gameNights.filter { $0.status == .completed }.count)", icon: "checkmark.circle", color: .orange)
         }
         .padding()
         .background(.regularMaterial)
@@ -140,11 +146,12 @@ struct StatItem: View {
     let title: String
     let value: String
     let icon: String
+    var color: Color = .blue
 
     var body: some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
-                .foregroundStyle(.blue)
+                .foregroundStyle(color)
             Text(value)
                 .font(.title2)
                 .bold()
@@ -158,6 +165,11 @@ struct StatItem: View {
 
 struct NextGameNightCard: View {
     let gameNight: GameNight
+
+    var daysUntil: Int {
+        Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()),
+                                         to: Calendar.current.startOfDay(for: gameNight.date)).day ?? 0
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -181,7 +193,15 @@ struct NextGameNightCard: View {
                 .font(.title2)
                 .bold()
 
+            if daysUntil >= 0 {
+                Text(daysUntil == 0 ? "Heute!" : daysUntil == 1 ? "Morgen" : "In \(daysUntil) Tagen")
+                    .font(.subheadline)
+                    .bold()
+                    .foregroundStyle(daysUntil <= 1 ? .green : .blue)
+            }
+
             if let host = gameNight.host {
+                Divider()
                 HStack {
                     Image(systemName: "person.fill")
                     Text(host.name)
@@ -201,6 +221,11 @@ struct NextGameNightCard: View {
                 HStack {
                     Image(systemName: "dice.fill")
                     Text("\(gameNight.proposals.count) Spielvorschläge")
+                    if !gameNight.messages.isEmpty {
+                        Text("  ")
+                        Image(systemName: "bubble.left.fill")
+                        Text("\(gameNight.messages.count)")
+                    }
                 }
                 .font(.subheadline)
                 .foregroundStyle(.secondary)

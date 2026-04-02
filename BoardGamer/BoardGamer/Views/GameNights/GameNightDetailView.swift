@@ -137,20 +137,33 @@ struct GameNightDetailView: View {
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(gameNight.ratings) { rating in
-                            VStack(alignment: .leading, spacing: 4) {
+                            VStack(alignment: .leading, spacing: 6) {
                                 Text(rating.player?.name ?? "Unbekannt")
-                                    .font(.caption)
+                                    .font(.subheadline)
                                     .bold()
                                 HStack(spacing: 16) {
-                                    Label("\(rating.hostRating)/5", systemImage: "person.fill")
-                                    Label("\(rating.foodRating)/5", systemImage: "fork.knife")
-                                    Label("\(rating.overallRating)/5", systemImage: "star.fill")
+                                    VStack(spacing: 2) {
+                                        Image(systemName: "person.fill")
+                                            .font(.caption2)
+                                        StarDisplayView(rating: rating.hostRating)
+                                    }
+                                    VStack(spacing: 2) {
+                                        Image(systemName: "fork.knife")
+                                            .font(.caption2)
+                                        StarDisplayView(rating: rating.foodRating)
+                                    }
+                                    VStack(spacing: 2) {
+                                        Image(systemName: "star.fill")
+                                            .font(.caption2)
+                                        StarDisplayView(rating: rating.overallRating)
+                                    }
                                 }
-                                .font(.caption)
+                                .foregroundStyle(.secondary)
                                 if let comment = rating.comment, !comment.isEmpty {
-                                    Text(comment)
+                                    Text("\"\(comment)\"")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
+                                        .italic()
                                 }
                             }
                         }
