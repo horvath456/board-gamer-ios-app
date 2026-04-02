@@ -6,6 +6,9 @@ struct BoardGamerApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .onAppear {
+                    NotificationManager.requestPermission()
+                }
         }
         .modelContainer(for: [
             Player.self,

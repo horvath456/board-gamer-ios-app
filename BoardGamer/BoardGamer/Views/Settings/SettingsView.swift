@@ -34,6 +34,12 @@ struct SettingsView: View {
                 }
             }
 
+            Section("Benachrichtigungen") {
+                Button("Test-Notification (5 Sek.)") {
+                    NotificationManager.scheduleTestNotification()
+                }
+            }
+
             Section("Demo") {
                 Button("Beispieldaten laden") {
                     SampleData.populate(context: modelContext)

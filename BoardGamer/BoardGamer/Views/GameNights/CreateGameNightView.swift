@@ -73,6 +73,12 @@ struct CreateGameNightView: View {
     private func createGameNight() {
         let night = GameNight(date: date, host: selectedHost, status: status)
         modelContext.insert(night)
+
+        if let host = selectedHost {
+            NotificationManager.scheduleFoodReminder(for: night, hostName: host.name)
+            NotificationManager.scheduleGameNightReminder(for: night, hostName: host.name)
+        }
+
         dismiss()
     }
 }
