@@ -12,8 +12,7 @@ struct ContentView: View {
 
             Tab("Spieleabende", systemImage: "calendar") {
                 NavigationStack {
-                    Text("Spieleabende")
-                        .navigationTitle("Spieleabende")
+                    GameNightListView()
                 }
             }
 
