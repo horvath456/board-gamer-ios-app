@@ -9,6 +9,7 @@ struct GameNightDetailView: View {
     @State private var showingAddProposal = false
     @State private var showingRating = false
     @State private var showingMessages = false
+    @State private var showingFoodPreference = false
 
     var currentPlayer: Player? {
         players.first { $0.id.uuidString == currentPlayerID }
@@ -84,6 +85,27 @@ struct GameNightDetailView: View {
                 }
             }
 
+            if gameNight.status != .completed {
+                Section("Essen") {
+                    if !gameNight.foodPreferences.isEmpty {
+                        let topCuisine = topCuisineResult
+                        if let top = topCuisine {
+                            Label("Favorit: \(top.rawValue)", systemImage: "fork.knife")
+                                .font(.subheadline)
+                        }
+                        Text("\(gameNight.foodPreferences.count) Stimme\(gameNight.foodPreferences.count == 1 ? "" : "n") abgegeben")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Button {
+                        showingFoodPreference = true
+                    } label: {
+                        Label("Essensrichtung wählen", systemImage: "menucard.fill")
+                    }
+                }
+            }
+
             if gameNight.status == .completed {
                 Section("Bewertungen") {
                     if gameNight.ratings.isEmpty {
@@ -129,6 +151,17 @@ struct GameNightDetailView: View {
         .sheet(isPresented: $showingMessages) {
             MessageView(gameNight: gameNight)
         }
+        .sheet(isPresented: $showingFoodPreference) {
+            FoodPreferenceView(gameNight: gameNight)
+        }
+    }
+
+    var topCuisineResult: CuisineType? {
+        var counts: [CuisineType: Int] = [:]
+        for pref in gameNight.foodPreferences {
+            counts[pref.cuisine, default: 0] += 1
+        }
+        return counts.max(by: { $0.value < $1.value })?.key
     }
 
     private func toggleVote(for proposal: GameProposal) {
