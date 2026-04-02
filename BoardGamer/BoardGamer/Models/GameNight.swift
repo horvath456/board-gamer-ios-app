@@ -13,7 +13,7 @@ class GameNight {
     var id: UUID = UUID()
     var date: Date = Date()
     var host: Player?
-    var status: GameNightStatus = .planning
+    var status: GameNightStatus = GameNightStatus.planning
     var selectedCuisine: String?
     var deliveryServiceName: String?
     var deliveryServiceURL: String?

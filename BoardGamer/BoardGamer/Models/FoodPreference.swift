@@ -17,7 +17,7 @@ class FoodPreference {
     var id: UUID = UUID()
     var player: Player?
     var gameNight: GameNight?
-    var cuisine: CuisineType = .pizza
+    var cuisine: CuisineType = CuisineType.pizza
     var timestamp: Date = Date()
 
     init(player: Player?, gameNight: GameNight?, cuisine: CuisineType) {
