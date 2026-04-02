@@ -8,6 +8,7 @@ struct GameNightDetailView: View {
     @Bindable var gameNight: GameNight
     @State private var showingAddProposal = false
     @State private var showingRating = false
+    @State private var showingMessages = false
 
     var currentPlayer: Player? {
         players.first { $0.id.uuidString == currentPlayerID }
@@ -56,9 +57,9 @@ struct GameNightDetailView: View {
                 Text("Spielvorschläge (\(gameNight.proposals.count))")
             }
 
-            if !gameNight.messages.isEmpty {
-                Section("Nachrichten (\(gameNight.messages.count))") {
-                    ForEach(gameNight.messages.sorted { $0.timestamp > $1.timestamp }) { message in
+            Section("Nachrichten (\(gameNight.messages.count))") {
+                if !gameNight.messages.isEmpty {
+                    ForEach(gameNight.messages.sorted { $0.timestamp > $1.timestamp }.prefix(3)) { message in
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Text(message.sender?.name ?? "Unbekannt")
@@ -73,6 +74,13 @@ struct GameNightDetailView: View {
                                 .font(.subheadline)
                         }
                     }
+                }
+
+                Button {
+                    showingMessages = true
+                } label: {
+                    Label(gameNight.messages.isEmpty ? "Nachricht senden" : "Alle Nachrichten",
+                          systemImage: "bubble.left.fill")
                 }
             }
 
@@ -117,6 +125,9 @@ struct GameNightDetailView: View {
         }
         .sheet(isPresented: $showingRating) {
             RatingView(gameNight: gameNight)
+        }
+        .sheet(isPresented: $showingMessages) {
+            MessageView(gameNight: gameNight)
         }
     }
 
